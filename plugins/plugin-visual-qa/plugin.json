@@ -1,0 +1,14 @@
+{
+  "id": "plugin-visual-qa",
+  "name": "Visual QA",
+  "kind": "plugin",
+  "category": "quality",
+  "description": "Rendered-surface visual QA checklist, paired light/dark captures and per-item verdicts.",
+  "tools": [],
+  "commands": [],
+  "skills": [
+    "visual-qa"
+  ],
+  "default_enabled": true,
+  "rationale": "Requires browser/screenshot surfaces; separable from core."
+}

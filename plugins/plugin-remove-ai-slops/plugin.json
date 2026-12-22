@@ -1,0 +1,16 @@
+{
+  "id": "plugin-remove-ai-slops",
+  "name": "Remove AI Slops",
+  "kind": "plugin",
+  "category": "quality",
+  "description": "Reviews and removes AI-generated code smells and junk tests.",
+  "tools": [],
+  "commands": [
+    "/remove-ai-slops"
+  ],
+  "skills": [
+    "remove-ai-slops"
+  ],
+  "default_enabled": true,
+  "rationale": "Quality workflow that composes over the core loop and review tools."
+}

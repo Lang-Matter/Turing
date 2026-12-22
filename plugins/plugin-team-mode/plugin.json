@@ -1,0 +1,16 @@
+{
+  "id": "plugin-team-mode",
+  "name": "Team Mode",
+  "kind": "plugin",
+  "category": "orchestration",
+  "description": "Experimental lead + up to 8 members with a shared mailbox, task list and worktrees.",
+  "tools": [
+    "team_create",
+    "team_send",
+    "team_status"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": false,
+  "rationale": "Experimental and off by default upstream; packaged as an opt-in plugin."
+}

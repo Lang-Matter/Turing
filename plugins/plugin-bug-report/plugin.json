@@ -1,0 +1,17 @@
+{
+  "id": "plugin-bug-report",
+  "name": "Bug Report",
+  "kind": "plugin",
+  "category": "observability",
+  "description": "Builds a redacted diagnostic bundle (environment, config, log tail, transcript) for /bug and /feedback.",
+  "tools": [],
+  "commands": [
+    "/bug",
+    "/feedback",
+    "/logs",
+    "/perf"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Diagnostics support, not an agentic primitive."
+}

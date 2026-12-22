@@ -1,0 +1,16 @@
+{
+  "id": "plugin-refactor",
+  "name": "Refactor",
+  "kind": "plugin",
+  "category": "workflow",
+  "description": "LSP/AST-aware refactoring workflow with architecture analysis and TDD verification.",
+  "tools": [],
+  "commands": [
+    "/refactor"
+  ],
+  "skills": [
+    "refactor"
+  ],
+  "default_enabled": true,
+  "rationale": "Workflow guidance, not a primitive: naturally a plugin."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "plugin-ast-grep",
+  "name": "AST-Grep",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "Structural search and rewrite over syntax trees instead of literal text.",
+  "tools": [
+    "ast_grep_search",
+    "ast_grep_replace"
+  ],
+  "commands": [],
+  "skills": [
+    "ast-grep"
+  ],
+  "default_enabled": true,
+  "rationale": "Requires an external `sg` binary; cleanly separable."
+}

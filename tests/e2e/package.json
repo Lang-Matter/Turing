@@ -1,0 +1,13 @@
+{
+  "name": "omo-preview-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Combinatorial Playwright E2E harness for Agentic-Resources/oh-my-opencode desktop preview",
+  "scripts": {
+    "test:e2e": "node combinatorial_preview_e2e.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "plugin-subagents",
+  "name": "Subagents",
+  "kind": "plugin",
+  "category": "orchestration",
+  "description": "task, call_omo_agent, background_output and background_cancel for delegated work.",
+  "tools": [
+    "task",
+    "call_omo_agent",
+    "background_output",
+    "background_cancel"
+  ],
+  "commands": [
+    "/subagent",
+    "/subagents"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "The agent loop can solve single-threaded work without subagents; delegation is the first feature to package as a plugin."
+}

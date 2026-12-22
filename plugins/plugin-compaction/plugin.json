@@ -1,0 +1,15 @@
+{
+  "id": "plugin-compaction",
+  "name": "Compaction",
+  "kind": "plugin",
+  "category": "orchestration",
+  "description": "Context compaction policy and tool-result truncation.",
+  "tools": [],
+  "commands": [
+    "/compact",
+    "/autocompact"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Context hygiene that can be configured independently of the loop."
+}

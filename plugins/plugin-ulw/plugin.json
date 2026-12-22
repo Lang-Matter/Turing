@@ -1,0 +1,21 @@
+{
+  "id": "plugin-ulw",
+  "name": "Ultrawork",
+  "kind": "plugin",
+  "category": "workflow",
+  "description": "ultrawork/ulw-execute plan execution with boulder state and evidence rules.",
+  "tools": [],
+  "commands": [
+    "/ulw-execute",
+    "/ultracode",
+    "/mass-ulw",
+    "/ulw-loop",
+    "/ralph-loop"
+  ],
+  "skills": [
+    "ulw-research",
+    "ulw-execute"
+  ],
+  "default_enabled": true,
+  "rationale": "An opinionated workflow layer on top of the core loop."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "plugin-moore-automaton",
+  "name": "Moore Automaton",
+  "kind": "plugin",
+  "category": "observability",
+  "description": "Models each session as a Moore automaton: state/output transitions, snapshots, reverse-drive verbs (freeze, resume, rewind, replay), trigger state and watchdog alerts.",
+  "tools": [
+    "moore_status",
+    "moore_drive"
+  ],
+  "commands": [
+    "/moore"
+  ],
+  "skills": [
+    "moore-automaton"
+  ],
+  "default_enabled": true,
+  "rationale": "Preincluded and on by default: required for Moore Automata project parity and live session observability."
+}

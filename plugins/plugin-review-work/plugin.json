@@ -1,0 +1,14 @@
+{
+  "id": "plugin-review-work",
+  "name": "Review Work",
+  "kind": "plugin",
+  "category": "quality",
+  "description": "Post-implementation gate review: manual QA on the real surface plus an adversarial gate reviewer.",
+  "tools": [],
+  "commands": [],
+  "skills": [
+    "review-work"
+  ],
+  "default_enabled": true,
+  "rationale": "A quality gate on top of core tooling."
+}

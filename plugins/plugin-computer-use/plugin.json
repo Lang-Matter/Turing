@@ -1,0 +1,16 @@
+{
+  "id": "plugin-computer-use",
+  "name": "Computer Use",
+  "kind": "plugin",
+  "category": "automation",
+  "description": "Experimental native desktop automation through the OmO computer engine.",
+  "tools": [
+    "computer"
+  ],
+  "commands": [
+    "/computer"
+  ],
+  "skills": [],
+  "default_enabled": false,
+  "rationale": "OS-level input/capture is high-risk and hardware-specific; OmO gates it and so do we (off until enabled)."
+}

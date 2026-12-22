@@ -1,0 +1,14 @@
+{
+  "id": "plugin-openclaw",
+  "name": "OpenClaw",
+  "kind": "plugin",
+  "category": "automation",
+  "description": "Bidirectional Discord, Telegram, HTTP and shell bridges with a reply listener.",
+  "tools": [
+    "openclaw_send"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": false,
+  "rationale": "External messaging integration with credentials and listeners; strictly opt-in."
+}

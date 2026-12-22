@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="LangMatter">
+  <defs>
+    <linearGradient id="lm-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="76" height="76" rx="18" fill="url(#lm-bg)"/>
+  <rect x="5.5" y="5.5" width="69" height="69" rx="14.5" fill="none" stroke="#a7f3d0" stroke-opacity="0.35" stroke-width="1"/>
+  <!-- Deterministic automaton orbit dots -->
+  <circle cx="59" cy="21" r="4" fill="#ecfdf5"/>
+  <circle cx="46" cy="21" r="2.2" fill="#a7f3d0" fill-opacity="0.8"/>
+  <line x1="48.5" y1="21" x2="54.8" y2="21" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Minimalist geometric LM monogram -->
+  <path d="M19 23v32h15" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 55V32l9.5 13 9.5-13v23" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

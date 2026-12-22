@@ -1,0 +1,18 @@
+{
+  "id": "plugin-lsp",
+  "name": "LSP",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "Language-server diagnostics, symbols, references and rename tools.",
+  "tools": [
+    "lsp_status",
+    "lsp_diagnostics",
+    "lsp_rename",
+    "lsp_find_references",
+    "lsp_symbols"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "High value for code health, but an optional server-backed capability."
+}

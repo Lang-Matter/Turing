@@ -1,0 +1,12 @@
+{
+  "id": "plugin-compat",
+  "name": "Compatibility Layer",
+  "kind": "plugin",
+  "category": "compat",
+  "description": "OpenCode/Codex/Senpi config and command compatibility shims.",
+  "tools": [],
+  "commands": [],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Keeps existing workflows working; can be removed if pure-native use is desired."
+}

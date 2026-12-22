@@ -1,0 +1,14 @@
+{
+  "id": "plugin-git",
+  "name": "Git",
+  "kind": "plugin",
+  "category": "workflow",
+  "description": "Git expert: atomic commits, rebase strategy, history archaeology.",
+  "tools": [],
+  "commands": [],
+  "skills": [
+    "git"
+  ],
+  "default_enabled": true,
+  "rationale": "Workflow knowledge; the bash tool already provides the raw capability."
+}

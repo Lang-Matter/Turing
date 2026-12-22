@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{black!20},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em
+}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{invariant}{Invariant}[section]
+\newtheorem{proposition}{Proposition}[section]
+
+\title{Turing: A Rust-Native Agentic Harness with Paired Session Moore Automata, Bounded Delegation, and Workspace Containment}
+
+\author{
+  LangMatter Contributors
+  \and
+  Antigravity (Gemini Models used)
+  \and
+  DeepSeek (deepseek-v4.1-flash-1214:tee)
+  \and
+  Oh My OpenCode
+}
+
+\date{Draft Preprint --- Grounded in \texttt{origin/dev-feat} (\texttt{512f7aa}) --- December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Long-running language-model coding harnesses fail in predictable operational modes: stalled shell pipes deadlock tool turns, concurrent session writes corrupt transcript indices, interrupted tool calls leave unpaired conversation records, and unbounded subagent recursion exhausts provider budgets. This paper documents \emph{Turing} (\texttt{Agentic-Resources/oh-my-opencode}, workspace version \texttt{5.0.0}), a four-crate Rust harness providing both a terminal client (\texttt{omo-cli}) and a native \texttt{egui} desktop workbench (\texttt{omo-desktop}) locked post-install to a single Trusted Execution Environment model (\texttt{openrouter/deepseek/deepseek-v4.1-flash-1214:tee}). Turing pairs each persisted session with an eight-state Moore automaton (\texttt{MooreMachine}) and a watchdog trigger state (\texttt{ThreadTriggerState}) that records bounded transition histories, supports reverse-drive verbs (\texttt{freeze}, \texttt{resume}, \texttt{snapshot}, \texttt{rewind}, \texttt{replay}), and deduplicates stall alerts. Persistence relies on atomic temp-file replacement and stale-reclaiming directory locks with ancestor lineage cycle checks; execution enforces canonicalized workspace containment, loopback-only streaming cancellation relays, SSRF-filtered web fetches, plugin trust boundaries, and atomic subagent spawn/step budgets. Grounded directly in source inspection at commit \texttt{512f7aa}, the paper catalogs implemented invariants, identifies exact open defects and unported roadmap guards (including \texttt{tool-pair-guard} and parser-aware permissions), and specifies a reproducible evaluation protocol for empirical co-authoring by the DeepSeek swarm.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\input{sections/01-introduction}
+\input{sections/02-architecture}
+\input{sections/03-pair-product-moore}
+\input{sections/04-safety-tdd-eval}
+\input{sections/05-roadmap-collaboration}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

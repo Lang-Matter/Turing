@@ -1,0 +1,45 @@
+\section{System architecture}
+\label{sec:arch}
+
+The workspace root \texttt{Cargo.toml} defines four Rust 2021 crates sharing MIT licensing and minimal external dependencies (\texttt{serde}, \texttt{serde\_json}, \texttt{regex}, and TLS-enabled \texttt{ureq} 2.12 without redirects in default agents). Table~\ref{tab:crates} summarizes crate responsibilities and static test declarations inspected at commit \texttt{512f7aa}.
+
+\begin{table}[h]
+\centering
+\caption{Workspace crates in \texttt{Agentic-Resources/oh-my-opencode} at commit \texttt{512f7aa}. Test counts denote static \texttt{\#[test]} declarations in source files, not executed pass counts from this draft.}
+\label{tab:crates}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Crate & Primary role & \texttt{src/*.rs} files & Static \texttt{\#[test]} \\
+\midrule
+\texttt{omo-core} & UI-agnostic model, store, guards & 14 & 143 \\
+\texttt{omo-agent} & Provider SSE, loop, tool execution & 5 & 131 \\
+\texttt{omo-cli} & Terminal REPL and \texttt{--selftest} & 1 & 61 \\
+\texttt{omo-desktop} & Native \texttt{egui} Thread/Session shell & 12 & 26 \\
+\midrule
+Total & 4 workspace members (v\texttt{5.0.0}) & 32 & 361 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Single-model lock and effort policy}
+In \texttt{crates/omo-core/src/model.rs}, \texttt{AVAILABLE\_MODELS} holds exactly one \texttt{ModelSpec} entry, \texttt{DEEPSEEK\_V41\_FLASH\_1214\_TEE}, targeting provider \texttt{openrouter} and API slug \texttt{deepseek/deepseek-v4.1-flash-1214:tee} with a 1{,}048{,}576-token context window, a 32{,}768-token maximum output limit, and default reasoning level \texttt{"high"}. Valid reasoning levels are \texttt{off}, \texttt{low}, \texttt{medium}, \texttt{high}, \texttt{xhigh}, and \texttt{max}. Calls to \texttt{resolve\_model} accept only canonical aliases of that model (or empty/default/auto markers) and return an error for any other model identifier.
+
+In \texttt{crates/omo-agent/src/app.rs}, \texttt{App::effective\_reasoning} resolves per-turn effort from \texttt{force\_reasoning} metadata, an explicit user override (\texttt{reasoning\_manual = "1"}), or \texttt{App::auto\_reasoning}. The heuristic raises effort on architecture, debugging, concurrency, security, proof, or long-prompt cues, raises effort during active goals (and again at \texttt{goal.iterations >= 3}), pins \texttt{max} on \texttt{ultracode} prompts or \texttt{max}-baseline roles, and lowers effort for short trivial requests when no goal is active.
+
+\subsection{Streaming provider relay and prompt cancellation}
+\texttt{OpenRouterProvider} (\texttt{crates/omo-agent/src/provider.rs}) disables HTTP redirects (\texttt{redirects(0)}) and configures a 15\,s connect timeout and 120\,s request timeout. Because blocking socket reads inside \texttt{ureq} can outlive a user cancel click until the 120\,s timeout fires, streaming requests tunnel through \texttt{StreamRelay}, an ephemeral loopback HTTP/CONNECT proxy bound to \texttt{127.0.0.1:0}. Each relay generates a per-instance Basic authentication token verified in constant time by \texttt{relay\_auth\_valid} (XOR-accumulating byte differences after length equality) and rejects any target host or port other than the single configured provider endpoint with HTTP \texttt{403 Forbidden}. Missing or invalid proxy credentials receive HTTP \texttt{407}. During cancellation, \texttt{StreamRelay::shutdown} sets an atomic flag and calls \texttt{shutdown(Shutdown::Both)} on both client and upstream TCP sockets before joining accept and connection threads. Streaming tool-call delta indices are bounded by \texttt{MAX\_STREAM\_TOOL\_CALLS = 128} in \texttt{SseState::handle\_data}, rejecting missing, invalid, or out-of-range indices.
+
+\subsection{Durable sessions, concurrency locking, and lineage verification}
+Each \texttt{Session} (\texttt{crates/omo-core/src/session.rs}) stores transcript messages, an embedded \texttt{MooreMachine}, a \texttt{GoalState} (\texttt{crates/omo-core/src/goal.rs}), hierarchy identifiers (\texttt{parent\_id}, \texttt{root\_id}, \texttt{thread\_id}, \texttt{depth}), \texttt{HarnessKind} (\texttt{Moore}, \texttt{Google}, \texttt{Anthropic}, \texttt{Codex}, \texttt{OpenCode}), optional \texttt{project\_path}, todo items, metadata, and exchange-grouped redo history (\texttt{redo\_groups}, retaining read compatibility with legacy flat \texttt{redo\_stack}).
+
+\texttt{SessionStore} persists each session as \texttt{<id>.json} alongside a flat summary index \texttt{\_index.json} (\texttt{INDEX\_SCHEMA\_VERSION = 4}) containing \texttt{SessionNodeSummary} entries. All mutating store operations serialize on both an in-process per-directory mutex (\texttt{dir\_mutex}, keyed by normalized canonical path) and an exclusive lock file \texttt{\_index.lock} created via \texttt{create\_new(true)}. On Windows NTFS, transient \texttt{PermissionDenied} and raw OS errors \texttt{5} (\texttt{ACCESS\_DENIED}), \texttt{32}, and \texttt{33} (sharing violations) trigger exponential backoff from 2\,ms capped at 50\,ms up to a 5\,s deadline. Lock files at least \texttt{INDEX\_LOCK\_STALE\_SECS = 30} seconds old are atomically renamed to a unique claim file before removal. Index and session files write through \texttt{util::atomic\_write} (\texttt{crates/omo-core/src/util.rs}), which creates a unique sibling temp file, calls \texttt{sync\_all()}, and replaces the target using \texttt{MoveFileExW} with \texttt{MOVEFILE\_REPLACE\_EXISTING | MOVEFILE\_WRITE\_THROUGH} on Windows.
+
+Path identifiers pass \texttt{valid\_session\_id} (rejecting empty strings, \texttt{\_index}, \texttt{\_index.json}, \texttt{..}, slashes, backslashes, and control characters). Loading checks that the JSON document's declared \texttt{id} equals the requested file stem. Hierarchy traversal guards against malformed disk state via \texttt{SessionStore::verify\_lineage}, which walks \texttt{parent\_id} pointers while tracking visited IDs, enforcing \texttt{MAX\_LINEAGE\_HOPS = 256}, requiring every ancestor file to load cleanly, and verifying that any declared \texttt{root\_id} matches the actual root. Subtree removal (\texttt{delete\_tree}, \texttt{delete\_thread}) deletes leaves before parents under the index lock so interrupted deletions do not orphan children.
+
+\subsection{Modular plugins, slash commands, goals, and plans}
+\texttt{builtin\_plugins()} (\texttt{crates/omo-core/src/plugins.rs}) registers 32 specifications: 6 native \texttt{PluginKind::Core} capabilities (\texttt{core-agent-loop}, \texttt{core-tools}, \texttt{core-config}, \texttt{core-slash}, \texttt{core-sessions}, \texttt{core-goal}) that cannot be disabled, plus 26 \texttt{PluginKind::Plugin} packages. Three high-risk or external-bridge plugins default to disabled (\texttt{plugin-computer-use}, \texttt{plugin-team-mode}, \texttt{plugin-openclaw}). The shared registry in \texttt{crates/omo-core/src/slash.rs} defines 73 slash commands, and \texttt{crates/omo-core/src/agents.rs} registers 26 built-in roles (17 agents and 9 delegation categories).
+
+Persistent goal tracking (\texttt{GoalState} in \texttt{crates/omo-core/src/goal.rs}) transitions across \texttt{Active}, \texttt{Paused}, \texttt{Complete}, and \texttt{Cleared}. \texttt{App::run\_with\_loop} repeats goal continuation prompts up to \texttt{goal\_max\_iterations()} (default 25, clamped to \texttt{[1, 200]}) unless paused, cleared, completed, cancelled, or preceded by a queued \texttt{after\_prompt}. Markdown work plans (\texttt{crates/omo-core/src/plan.rs}) validate plan names with \texttt{valid\_plan\_name} (blocking traversal and \texttt{\_index}) and persist step progress in \texttt{.omo/boulder.json}.
+
+\subsection{Native desktop workbench}
+\texttt{omo-desktop} (\texttt{crates/omo-desktop/src/main.rs}) renders a frameless \texttt{egui} shell with zero left sidebar, top-bar Thread tabs grouping \texttt{linked\_projects}, vertically stacked Depth-0 Session Orchestrators, and a collapsible right panel whose primary tab is \texttt{Moore Automaton} (alongside \texttt{Subagents}, \texttt{Plugins}, and \texttt{Inspector}). \texttt{HarnessKind} metadata (\texttt{crates/omo-desktop/src/threads.rs}) tags each root session with \texttt{Google}, \texttt{Anthropic}, \texttt{Codex}, \texttt{OpenCode}, or \texttt{Moore} and supplies both SVG icon names (\texttt{harness-*}) and single-letter badges (\texttt{G}, \texttt{A}, \texttt{C}, \texttt{O}, \texttt{M}). Palette tokens in \texttt{crates/omo-desktop/src/contrast.rs} compute WCAG~2.1 relative luminance and contrast ratios across light (\texttt{\#FAFAFA} page, \texttt{\#161616} text) and dark (\texttt{\#080808} page, \texttt{\#E8E8E8} text) themes \cite{wcag21}.

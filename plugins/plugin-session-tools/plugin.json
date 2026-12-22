@@ -1,0 +1,23 @@
+{
+  "id": "plugin-session-tools",
+  "name": "Session Tools",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "session_list, session_read, session_search and session_info for prior-session recall.",
+  "tools": [
+    "session_list",
+    "session_read",
+    "session_search",
+    "session_info"
+  ],
+  "commands": [
+    "/resume",
+    "/sessions",
+    "/search",
+    "/history",
+    "/export"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Enables cross-session recall without coupling the core session store to search."
+}

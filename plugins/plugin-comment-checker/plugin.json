@@ -1,0 +1,14 @@
+{
+  "id": "plugin-comment-checker",
+  "name": "Comment Checker",
+  "kind": "plugin",
+  "category": "quality",
+  "description": "Flags unnecessary comments and docstrings after edits using the comment-checker policy.",
+  "tools": [
+    "comment_check"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "A quality hook that is safe to disable."
+}

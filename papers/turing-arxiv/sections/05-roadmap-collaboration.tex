@@ -1,0 +1,35 @@
+\section{Open defects, roadmap, and DeepSeek co-authoring plan}
+\label{sec:roadmap}
+
+Separating shipped behavior from tracked defects prevents specification drift across collaborating humans and models. Table~\ref{tab:roadmap} summarizes the open GitHub issues in \texttt{Agentic-Resources/oh-my-opencode} verified directly at the time of this draft.
+
+\begin{table}[h]
+\centering
+\caption{Open defects and unported roadmap items in \texttt{Agentic-Resources/oh-my-opencode} referenced against commit \texttt{512f7aa}.}
+\label{tab:roadmap}
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\toprule
+Issue & Priority & State & Scope and implication for this paper \\
+\midrule
+\#30 & P0 & \texttt{kanban:ready} & Multi-word provider parsing (\texttt{OpenCode Go}, \texttt{OpenCode Zen}) in \texttt{/connect} and \texttt{/disconnect}, extra-argument concatenation, and false missing-OpenRouter banner. \\
+\#31 & P1 & \texttt{kanban:ready} & Desktop \texttt{switch\_session} dual-ownership race, draft/activity wipe on failed switch, \texttt{/continue} map corruption, turn queue and goal-loop bugs, Connect modal I/O storm, and AccessKit labels. \\
+\#24, \#25 & P1 & \texttt{kanban:review} & \texttt{MooreMachine} pair-product fixes: stateful \texttt{target\_for}, \texttt{rewind} \texttt{frozen}-state sync, \texttt{dot()} parity for \texttt{thinking -> error}, runtime wiring of \texttt{ThreadTriggerState::tick()}, causal multi-thread lineage, and evaluation digest. \\
+\#16 & P1 & \texttt{kanban:ready} & Unported \texttt{oh-my-openagent-pi} capabilities: \texttt{tool-pair-guard}, emergency compaction, \texttt{IntentGate}, parser-aware permissions, \texttt{pi-telemetry} JSONL, and differential layout cache. None are implemented in \texttt{crates/} at \texttt{512f7aa}. \\
+\#19 & P1 & \texttt{kanban:ready} & Privacy-first \texttt{visual\_e2e\_drive} tool for loopback-isolated browser E2E photo/video capture with DOM redaction and \texttt{moore-automata} sync. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Relationship to Matter and \texttt{moore-automata}}
+Turing acts as the flagship Rust agentic harness within the broader \emph{Matter} ecosystem (\texttt{Agentic-Resources/moore-automata}), which specifies vendor-neutral Moore transducers, portable \texttt{.co} (Moore Colang v0), \texttt{.sm} v0 JSON, and W3C SCXML \cite{w3c2015scxml} workflow programs alongside Harel statechart lineage \cite{harel1987statecharts}. A companion whitepaper in \texttt{moore-automata} formalizes Matter Core, Moore Colang v0 grammar and compilation invariants, and the Hollow OpenCode 1--2 panel debugger architecture. Once issues \#24 and \#25 converge, Turing's embedded \texttt{MooreMachine} and \texttt{ThreadTriggerState} will align directly with the canonical \texttt{.sm} v0 identity and causal lineage schema.
+
+\subsection{Collaboration protocol for DeepSeek swarm co-authors}
+This draft intentionally restricts its author assertions to verified code paths and classical references \cite{moore1956gedanken,mealy1955method,harel1987statecharts,hopcroft2001automata,sipser2012theory,turing1936computable,lamport1978time,w3c2015scxml,wcag21}. Co-authors running \texttt{deepseek-v4.1-flash-1214:tee} swarms are invited to contribute via pull requests against this branch (or follow-up PRs targeting \texttt{dev-feat}) under four verification rules:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Execute and archive raw logs.} Populate Table~\ref{tab:eval-matrix} only with outputs reproduced from a named commit SHA, including OS, CPU, Rust toolchain version, and raw command output stored or linked in the PR.
+  \item \textbf{Update \texttt{CLAIM\_EVIDENCE\_MAP.md}.} Promote rows from \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} to \texttt{Verified} only when accompanied by a file path, test name, or reproducible log reference.
+  \item \textbf{Verify external citations.} Replace any \texttt{[PENDING CITATION]} note in \texttt{refs.bib} with verified publisher metadata only after checking the authoritative venue page or DOI; never invent arXiv identifiers, DOIs, or page numbers.
+  \item \textbf{Pass the CI syntax and grounding gate.} Run \texttt{bun papers/turing-arxiv/verify-paper.mjs} after every edit to check balanced LaTeX environments, citation-key integrity, exact four-author attribution, and absence of uncalibrated superlatives or fabricated benchmark figures.
+\end{enumerate}
+
+A subsequent revision can integrate measured results for \texttt{E-TEST}--\texttt{E-BENCH}, update Section~\ref{sec:moore} after issues \#24 and \#25 merge, and document \texttt{tool-pair-guard} and parser-aware permissions once issue \#16 lands in \texttt{crates/}.

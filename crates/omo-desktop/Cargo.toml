@@ -1,0 +1,26 @@
+# Oh My OpenCode Desktop (Rust)
+[package]
+name = "omo-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "omo_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "omo-desktop"
+path = "src/main.rs"
+
+[dependencies]
+omo-core = { path = "../omo-core" }
+omo-agent = { path = "../omo-agent" }
+serde.workspace = true
+serde_json.workspace = true
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+egui = "0.31"
+resvg = "0.45"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "accesskit", "x11", "wayland"] }

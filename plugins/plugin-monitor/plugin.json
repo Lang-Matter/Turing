@@ -1,0 +1,16 @@
+{
+  "id": "plugin-monitor",
+  "name": "Monitor",
+  "kind": "plugin",
+  "category": "automation",
+  "description": "Event-driven background job watches and bounded failsafe polling.",
+  "tools": [
+    "monitor_start",
+    "monitor_status",
+    "monitor_stop"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Long-running process supervision is useful but not needed for basic turns."
+}

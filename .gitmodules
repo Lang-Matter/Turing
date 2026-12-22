@@ -1,0 +1,16 @@
+[submodule "oh-my-openagent"]
+	path = oh-my-openagent
+	url = https://github.com/Agentic-Resources/oh-my-openagent.git
+	branch = dev
+[submodule "oh-my-openagent-pi"]
+	path = oh-my-openagent-pi
+	url = https://github.com/Agentic-Resources/oh-my-openagent-pi.git
+	branch = main
+[submodule "omo-desktop"]
+	path = omo-desktop
+	url = https://github.com/Agentic-Resources/omo-desktop.git
+	branch = main
+[submodule "opencode"]
+	path = opencode
+	url = https://github.com/Agentic-Resources/opencode.git
+	branch = dev

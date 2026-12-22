@@ -1,0 +1,15 @@
+[package]
+name = "omo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "omo-code"
+path = "src/main.rs"
+
+[dependencies]
+omo-core = { path = "../omo-core" }
+omo-agent = { path = "../omo-agent" }
+serde.workspace = true
+serde_json.workspace = true

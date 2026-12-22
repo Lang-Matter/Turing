@@ -1,0 +1,14 @@
+{
+  "id": "plugin-handoff",
+  "name": "Handoff",
+  "kind": "plugin",
+  "category": "workflow",
+  "description": "Writes a structured continuation summary for a fresh session.",
+  "tools": [],
+  "commands": [
+    "/handoff"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Session ergonomics: produces a markdown artifact and does not affect the core loop."
+}

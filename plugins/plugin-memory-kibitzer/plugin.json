@@ -1,0 +1,30 @@
+{
+  "id": "plugin-memory-kibitzer",
+  "name": "Memory (Kibitzer)",
+  "kind": "plugin",
+  "category": "orchestration",
+  "description": "Markdown-file memory repository plus recall scoring that injects relevant prior decisions into the system prompt.",
+  "tools": [
+    "memory_add",
+    "memory_search",
+    "memory_list"
+  ],
+  "commands": [
+    "/memory",
+    "/remember",
+    "/init",
+    "/recompile",
+    "/memory-repository",
+    "/sleeptime",
+    "/reflect",
+    "/dream",
+    "/facts",
+    "/agreements",
+    "/memfs",
+    "/palace",
+    "/people"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Memory is high-value but separable: the core loop runs without it; preincluded on by default."
+}

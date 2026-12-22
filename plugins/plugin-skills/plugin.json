@@ -1,0 +1,25 @@
+{
+  "id": "plugin-skills",
+  "name": "Skills",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "Load SKILL.md skill sets by name and expose their instructions to the agent.",
+  "tools": [
+    "skill",
+    "skill_mcp"
+  ],
+  "commands": [
+    "/skill",
+    "/skills"
+  ],
+  "skills": [
+    "git",
+    "visual-qa",
+    "review-work",
+    "frontend",
+    "init-deep",
+    "ast-grep"
+  ],
+  "default_enabled": true,
+  "rationale": "Skills are additive knowledge: core tools work without them, and users can disable the set."
+}

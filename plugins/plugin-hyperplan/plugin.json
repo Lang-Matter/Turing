@@ -1,0 +1,16 @@
+{
+  "id": "plugin-hyperplan",
+  "name": "Hyperplan",
+  "kind": "plugin",
+  "category": "workflow",
+  "description": "Adversarial multi-agent planning with hostile cross-critique before the plan is written.",
+  "tools": [],
+  "commands": [
+    "/hyperplan"
+  ],
+  "skills": [
+    "hyperplan"
+  ],
+  "default_enabled": true,
+  "rationale": "Planning mode; optional and safe to disable."
+}

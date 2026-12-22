@@ -1,0 +1,57 @@
+\section{Paired session Moore automaton and watchdog model}
+\label{sec:moore}
+
+Following Moore's transducer formulation \cite{moore1956gedanken} and standard finite-automata notation \cite{hopcroft2001automata,sipser2012theory}, Turing embeds an explicit \texttt{MooreMachine} inside every \texttt{Session} (\texttt{crates/omo-core/src/moore.rs}) alongside a watchdog struct \texttt{ThreadTriggerState}. Separating state-dependent output from individual event payloads gives the CLI, desktop inspector, and diagnostic bundles a deterministic lifecycle summary independent of free-form LLM text.
+
+\subsection{Formal structure of \texttt{MooreMachine}}
+\begin{definition}[Implemented session Moore automaton]
+A session automaton is a deterministic transducer $M = (Q, \Sigma_{\mathrm{norm}}, \Gamma, \delta, \lambda, q_0)$ augmented with a freeze latch $f \in \{\mathrm{false}, \mathrm{true}\}$, a monotonic sequence counter $c \in \mathbb{N}$, a bounded transition ring $H$ ($|H| \le 512$), a bounded snapshot list $S$ ($|S| \le 64$), and a reverse-drive log $R$ ($|R| \le 32$), where:
+\begin{itemize}[leftmargin=1.4em]
+  \item $Q = \{\texttt{idle}, \texttt{thinking}, \texttt{calling\_tool}, \texttt{awaiting\_tool}, \texttt{reviewing}, \texttt{complete}, \texttt{error}, \texttt{frozen}\}$ with $q_0 = \texttt{idle}$ and $f_0 = \mathrm{false}$.
+  \item $\Gamma = \{\texttt{ready}, \texttt{reasoning}, \texttt{tool\_call}, \texttt{tool\_result}, \texttt{review}, \texttt{done}, \texttt{error}, \texttt{held}\}$, with $\lambda(q)$ defined bijectively by \texttt{MooreState::output()} as listed in Table~\ref{tab:moore-states}.
+  \item Input events are trimmed and ASCII-lowercased before matching inside \texttt{MooreMachine::target\_for}.
+\end{itemize}
+\end{definition}
+
+\begin{table}[h]
+\centering
+\caption{Exact state and Moore output mapping in \texttt{crates/omo-core/src/moore.rs}.}
+\label{tab:moore-states}
+\begin{tabular}{@{}llp{0.50\textwidth}@{}}
+\toprule
+State $q \in Q$ & Output $\lambda(q) \in \Gamma$ & Normalized input events mapping to $q$ (when unfrozen) \\
+\midrule
+\texttt{idle} & \texttt{ready} & \texttt{turn\_completed}, \texttt{idle}, \texttt{resume}, \texttt{rewind}, \texttt{replay} \\
+\texttt{thinking} & \texttt{reasoning} & \texttt{prompt}, \texttt{prompt\_submitted}, \texttt{new\_prompt}, \texttt{model\_request}, \texttt{thinking} \\
+\texttt{calling\_tool} & \texttt{tool\_call} & \texttt{tool\_request}, \texttt{tool\_requested}, \texttt{tool\_call} \\
+\texttt{awaiting\_tool} & \texttt{tool\_result} & \texttt{tool\_result}, \texttt{tool\_completed}, \texttt{tool\_complete} \\
+\texttt{reviewing} & \texttt{review} & \texttt{review}, \texttt{review\_started} \\
+\texttt{complete} & \texttt{done} & \texttt{goal\_complete}, \texttt{complete} \\
+\texttt{error} & \texttt{error} & \texttt{error}, \texttt{error\_occurred} \\
+\texttt{frozen} & \texttt{held} & \texttt{freeze} (and any event except \texttt{resume}/\texttt{freeze} when $f=\mathrm{true}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Any unrecognized input string leaves the state unchanged ($\delta((q, f), e) = q$). Notably, at commit \texttt{512f7aa}, \texttt{App::compact\_with\_provider} and \texttt{App::compact\_now} (\texttt{crates/omo-agent/src/app.rs}) call \texttt{self.session.automaton.step("compacted")}. Because \texttt{"compacted"} does not appear in \texttt{target\_for}, compaction increments \texttt{event\_count} and records a self-loop transition without changing $q$.
+
+\subsection{Freeze suppression and reverse-drive verbs}
+When $f = \mathrm{true}$, every event $e \notin \{\texttt{resume}, \texttt{freeze}\}$ maps to \texttt{frozen} and is persisted in \texttt{Transition.event} with the suffix \texttt{" (suppressed while frozen)"}. \texttt{MooreMachine::drive} implements six verbs exposed via \texttt{/moore} and the \texttt{moore\_drive} tool:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \texttt{status} (default): formats current state, output, event counter, freeze latch, snapshot count, and up to six recent transitions.
+  \item \texttt{freeze} / \texttt{stop}: steps \texttt{"freeze"}, sets $f \leftarrow \mathrm{true}$, and transitions to \texttt{frozen}.
+  \item \texttt{resume} / \texttt{unfreeze}: steps \texttt{"resume"}, clears $f \leftarrow \mathrm{false}$, and transitions to \texttt{idle}.
+  \item \texttt{snapshot} / \texttt{snap}: appends a \texttt{Snapshot} capturing $(id, \text{label}, q, c, |H|, \text{at})$, evicting the oldest snapshot past 64 entries.
+  \item \texttt{rewind}: if given an integer $k$, pops $\min(k, |H|)$ transitions, decrements $c$ saturatingly, restores $q$ from the new tail (or \texttt{idle} if empty), and synchronizes $f \leftarrow (q = \texttt{frozen})$. Without an integer, rewinds to the latest snapshot (also synchronizing $f$) or, if no snapshot exists, steps \texttt{"rewind"} to \texttt{idle}.
+  \item \texttt{replay}: resets to the latest snapshot (or $(\texttt{idle}, 0, 0)$) and re-applies each subsequent recorded event after stripping any repeated \texttt{" (suppressed while frozen)"} suffixes via a \texttt{while let Some} loop. Stripping prevents suffix doubling and heals legacy double-suffixed logs, making repeated \texttt{replay} invocations idempotent in both $|H|$ and $c$ once a run is within \texttt{MAX\_TRANSITIONS}.
+\end{enumerate}
+
+\subsection{Paired watchdog state and diagram parity gaps}
+\texttt{ThreadTriggerState} (\texttt{crates/omo-core/src/moore.rs}) tracks event count, \texttt{last\_event\_at\_ms}, \texttt{pending\_since\_ms}, \texttt{stall\_ms} (default \texttt{60\_000}\,ms), \texttt{poll\_ms} (default \texttt{30\_000}\,ms), \texttt{last\_tick\_at\_ms}, and a list of \texttt{SupportAlert} items. Conceptually, pairing the lifecycle automaton $M$ with trigger state $W$ forms a product configuration $(q, f, p, A)$ where $p \in \mathbb{N} \cup \{\bot\}$ denotes the pending timestamp and $A$ denotes open alerts. Calling \texttt{trigger("prompt"|"tool\_request"|"model\_request"|"thinking", t)} sets $p \leftarrow t$ only when $p = \bot$, while terminal or response events (\texttt{turn\_completed}, \texttt{tool\_result}, \texttt{idle}, \texttt{goal\_complete}, \texttt{error}, \texttt{resume}) clear $p \leftarrow \bot$. Calling \texttt{tick(now\_ms, frozen)} raises deduplicated open alerts for role \texttt{"debugger"} when $\texttt{now\_ms} - p \ge \texttt{stall\_ms}$ and for role \texttt{"prod-support"} when \texttt{frozen} is true.
+
+Source inspection at \texttt{512f7aa} identifies three concrete gaps relative to an idealized pair-product specification:
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Mermaid versus Graphviz parity.} \texttt{MooreMachine::mermaid()} emits the edge \texttt{thinking --> error: error / error}, whereas \texttt{MooreMachine::dot()} omits \texttt{thinking -> error}. Both methods emit a static reference graph (plus a current-state note in Mermaid) rather than dynamically enumerating all edges of \texttt{target\_for}.
+  \item \textbf{Unwired watchdog tick.} While \texttt{App} calls \texttt{self.trigger\_state.trigger(...)} across turn execution and \texttt{/moore freeze|resume}, \texttt{ThreadTriggerState::tick()} has unit-test coverage inside \texttt{moore.rs} but no periodic runtime caller in \texttt{omo-agent} or \texttt{omo-desktop} on \texttt{512f7aa}.
+  \item \textbf{Transition-history truncation interaction.} Because \texttt{step()} drains old entries from $H$ when $|H| > 512$ without adjusting \texttt{Snapshot.history\_len} on earlier snapshots, \texttt{rewind} and \texttt{replay} clamp \texttt{history\_len} to \texttt{self.transitions.len()}. Full convergence of the pair-product model, including causal multi-thread lineage \cite{lamport1978time} and evaluation digests, is tracked in open review issues \#24 and \#25.
+\end{itemize}

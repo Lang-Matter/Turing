@@ -1,0 +1,16 @@
+{
+  "id": "plugin-init-deep",
+  "name": "Init Deep",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "Generates hierarchical AGENTS.md knowledge files for a repository.",
+  "tools": [],
+  "commands": [
+    "/init-deep"
+  ],
+  "skills": [
+    "init-deep"
+  ],
+  "default_enabled": true,
+  "rationale": "Repository onboarding helper; additive."
+}

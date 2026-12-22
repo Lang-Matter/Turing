@@ -1,0 +1,15 @@
+{
+  "id": "plugin-web",
+  "name": "Web",
+  "kind": "plugin",
+  "category": "knowledge",
+  "description": "web_fetch and web_search tools for external documentation.",
+  "tools": [
+    "web_fetch",
+    "web_search"
+  ],
+  "commands": [],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Network access is policy-sensitive and should be individually toggleable."
+}

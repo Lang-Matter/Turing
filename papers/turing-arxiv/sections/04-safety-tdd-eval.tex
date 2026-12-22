@@ -1,0 +1,54 @@
+\section{Safety guards, verification methodology, and evaluation protocol}
+\label{sec:safety}
+
+Turing enforces deterministic boundaries around filesystem access, shell subprocesses, outbound HTTP fetches, plugin loading, and subagent delegation. Table~\ref{tab:guards} summarizes the guardrails verified directly in \texttt{origin/dev-feat} (\texttt{512f7aa}).
+
+\begin{table}[h]
+\centering
+\caption{Implemented safety and containment invariants verified in \texttt{oh-my-opencode} at commit \texttt{512f7aa}.}
+\label{tab:guards}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Boundary & Source module & Enforced invariant \\
+\midrule
+Workspace paths & \texttt{tools\_exec.rs} & \texttt{contained\_path} canonicalizes cwd and target (stripping \texttt{//?/} and lowercasing on Windows), refusing outside paths unless \texttt{OMO\_ALLOW\_OUTSIDE\_WORKSPACE=1}. \texttt{MAX\_READ\_BYTES = 16\,MiB}. \\
+Skill lookup & \texttt{tools\_exec.rs} & \texttt{valid\_skill\_name} blocks \texttt{..}, slashes, backslashes, and control chars; canonicalized \texttt{SKILL.md} must remain under its root. \\
+Shell execution & \texttt{tools\_exec.rs} & Dual pipe-reader threads cap stdout/stderr capture at \texttt{256\,KiB} to prevent pipe deadlock; \texttt{CREATE\_NO\_WINDOW} (\texttt{0x0800\_0000}) on Windows; \texttt{taskkill /F /T} (Windows) or negative-PID \texttt{SIGTERM}/\texttt{SIGKILL} (Unix); strips 4 provider API key env vars; \texttt{GIT\_TERMINAL\_PROMPT=0}, \texttt{PAGER=cat}. \\
+Web fetch SSRF & \texttt{tools\_exec.rs} & Allows only \texttt{http}/\texttt{https}; blocks \texttt{localhost}, loopback, private, link-local, unspecified, broadcast, multicast, CGNAT (\texttt{100.64.0.0/10}), IPv6 ULA/link-local, IPv4-mapped IPv6, and ambiguous numeric labels; re-validates every redirect up to \texttt{MAX\_REDIRECTS = 5}. \\
+Plugin trust & \texttt{plugins.rs} & External \texttt{plugin.json} manifests cannot declare or override \texttt{PluginKind::Core}. Untrusted workspaces (\texttt{workspace\_trusted == false}) reject any manifest differing from builtin specs, blocking opt-in escalation. \\
+Subagent bounds & \texttt{app.rs}, \texttt{app\_tools.rs} & \texttt{HARD\_SAFETY\_SUBAGENT\_DEPTH = 16}, configurable \texttt{OMO\_SUBAGENT\_DEPTH}, atomic \texttt{SubagentBudget} (\texttt{32} total spawns, \texttt{512} total model steps via \texttt{SeqCst} CAS), primary-role rejection for children, \texttt{verify\_lineage} cycle check. \\
+Turn \& compaction & \texttt{app.rs}, \texttt{session.rs} & \texttt{max\_steps = 24} per turn; cancellation writes \texttt{"Stopped by user."} tool results for all remaining pending \texttt{tool\_calls}; \texttt{compaction\_split} never starts the kept suffix on a \texttt{"tool"} role message; \texttt{repair\_tool\_arguments} accepts only JSON objects (direct, outer braces, or fenced). \\
+Read-only mode & \texttt{app.rs} & When \texttt{config.strict\_read\_only} is enabled, \texttt{read\_only} agents may invoke only the 26 tools in \texttt{is\_strict\_read\_only\_tool}. \\
+Secret redaction & \texttt{util.rs} & \texttt{redact\_secrets} masks host home paths (\texttt{<HOME>}) and credential tokens (including \texttt{Bearer}) for \texttt{/bug}, \texttt{/feedback}, logs, and CLI masking. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Important implementation caveats}
+Accurate reporting requires noting two limits of the current guards on \texttt{512f7aa}. First, \texttt{tool\_bash} resolves an explicit \texttt{cwd} argument with \texttt{resolve\_path} rather than \texttt{contained\_path}, so shell commands execute inside the caller's chosen directory without the file-tool containment check. Second, \texttt{tool\_web\_search} (\texttt{crates/omo-agent/src/app\_tools.rs}) sends a fixed-destination GET request to DuckDuckGo Lite without sharing \texttt{tool\_web\_fetch}'s redirect-disabling agent. Third, as documented in \texttt{README.md}, \texttt{strict\_read\_only} enforces tool gating only when enabled in configuration; by default \texttt{read\_only} remains prompt-level, and \texttt{run\_in\_background} on \texttt{task} executes synchronously inside the calling process.
+
+\subsection{Single-review and automated TDD methodology}
+Following repository engineering policy, substantial code, security, and hook changes undergo automated test-driven verification plus a single independent read-only adversarial review pass on the final head commit, avoiding multi-round review loops (historical PR~\#2 UI evidence in \texttt{docs/ui-review/README.md} documents an earlier 11-round panel from before this policy took effect, including recorded verification outputs of 11 \texttt{omo-agent} tests and 24 \texttt{omo-core} tests at that earlier revision).
+
+Because this preprint-authoring worktree contains no pre-built Cargo \texttt{target/} cache and introduces only LaTeX and verifier artifacts under \texttt{papers/turing-arxiv/}, \texttt{cargo test} was not re-executed in this drafting pass. Table~\ref{tab:crates} reports static \texttt{\#[test]} declarations counted directly from \texttt{crates/}. Automated execution results belong in the empirical evaluation table below once run by CI or DeepSeek swarm co-authors.
+
+\subsection{Empirical benchmark protocol (pending measured runs)}
+No speedup, token-savings, or task-completion percentages are claimed in this draft. Table~\ref{tab:eval-matrix} defines the exact reproducible measurements requested from co-authors running on \texttt{origin/dev-feat} (or subsequent PR heads with SHA recorded).
+
+\begin{table}[h]
+\centering
+\caption{Empirical evaluation matrix for Turing. Every metric awaits reproducible execution logs with commit SHA, hardware specification, and raw stdout.}
+\label{tab:eval-matrix}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Benchmark ID & Measurement procedure and workload & Status \\
+\midrule
+\texttt{E-TEST} & Full \texttt{cargo test --workspace} and \texttt{omo-cli --selftest} pass/fail counts and runtime across Linux and Windows runners. & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\texttt{E-CANCEL} & Median and p95 latency from setting \texttt{cancel} flag during an active SSE stream (\texttt{StreamRelay::shutdown}) to worker thread return ($N \ge 30$). & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\texttt{E-PIPE} & Wall-clock completion of \texttt{tool\_bash} emitting 10\,MiB combined stdout/stderr (verifying zero pipe deadlock past OS buffer size). & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\texttt{E-INDEX} & Cold scan versus warm \texttt{\_index.json} \texttt{SessionStore::list()} latency for 100, 500, and 1{,}000 persisted sessions under concurrent writers. & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\texttt{E-COMPACT} & Transcript token-estimate reduction and post-compaction tool-call integrity across long coding sessions using \texttt{DEEPSEEK\_V41\_FLASH\_1214\_TEE}. & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\texttt{E-BENCH} & Task resolution rate, step count, and spend on a fixed, seed-controlled coding benchmark comparing guarded Turing runs against unguarded baselines. & \texttt{[NEEDS MEASUREMENT - DeepSeek Swarm]} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,22 @@
+{
+  "id": "plugin-tasks",
+  "name": "Task System",
+  "kind": "plugin",
+  "category": "orchestration",
+  "description": "Durable todo and dependency-aware task list tools.",
+  "tools": [
+    "todo_write",
+    "task_create",
+    "task_get",
+    "task_list",
+    "task_update"
+  ],
+  "commands": [
+    "/tasks",
+    "/task-kill",
+    "/dag"
+  ],
+  "skills": [],
+  "default_enabled": true,
+  "rationale": "Useful for multi-step work but the loop can run with goal + messages only."
+}
